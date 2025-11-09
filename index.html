@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>УЛЬТИМАТИВНЫЙ "ЛЮБИМАЯ ИГРА" МЕМЕ SPECIAL FOR DTF</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            box-sizing: border-box; /* Ensure padding is included in width calculations */
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            font-size: 2em;
+            margin: 0;
+            color: black;
+        }
+        
+        h2 {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            font-size: 1.5em;
+            margin: 10px 0 0 0;
+            color: black;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-bottom: 30px;
+            width: 100%; /* Ensure grid doesn't exceed container */
+            max-width: 100%; /* Prevent overflow */
+            box-sizing: border-box; /* Include padding/border in width */
+        }
+        
+        .game-item {
+            display: flex;
+            flex-direction: column;
+            min-width: 0; /* Allow items to shrink properly */
+        }
+        
+        .game-panel {
+            background-color: white;
+            border: 2px solid #ddd;
+            padding: 0;
+            text-align: center;
+            aspect-ratio: 3/4; /* Maintain consistent rectangular shape */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+            overflow: hidden;
+            box-sizing: border-box; /* Include border in dimensions */
+            width: 100%; /* Ensure panels fill grid cells */
+            min-height: 150px; /* Ensure minimum height */
+        }
+        
+        .game-panel:hover {
+            box-shadow: 0 15px 20px rgba(0,0,0,0.2);
+            border-color: #007bff;
+        }
+        
+        .game-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .game-label {
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+            font-size: 0.9em;
+            width: 100%; /* Ensure labels don't cause overflow */
+            box-sizing: border-box; /* Include padding in width */
+            flex-shrink: 0; /* Prevent labels from shrinking */
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+        }
+        
+        #searchButton {
+            display: none;
+        }
+        
+        .games-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .game-result {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .game-result:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .game-result img {
+            max-width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .game-result .title {
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        .placeholder-text {
+            color: #888;
+            font-style: italic;
+        }
+        
+        @media (max-width: 1200px) {
+            .game-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px; /* Reduce padding on smaller screens */
+            }
+            
+            .game-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .game-panel {
+                min-height: 80px; /* Adjust minimum height for smaller screens */
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 5px; /* Further reduce padding on mobile */
+            }
+            
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .game-panel {
+                min-height: 70px; /* Further adjust for mobile screens */
+            }
+        }
+        
+        /* Screenshot button */
+        #screenshotButton {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        #screenshotButton:hover {
+            background-color: #0056b3;
+        }
+        
+        #screenshotButton:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>УЛЬТИМАТИВНЫЙ "ЛЮБИМАЯ ИГРА" МЕМЕ</h1>
+        <h2>SPECIAL FOR DTF</h2>
+    </header>
+    
+    <main>
+        <div class="game-grid" id="mainGrid">
+            <!-- Все 50 элементов остаются без изменений -->
+            <!-- (Оставлены как в вашем коде — для краткости не повторяю, но сохранены полностью) -->
+            <!-- Здесь будут ваши 50 .game-item -->
+            <!-- Скопируйте их из вашего оригинального кода -->
+            <!-- Я вставлю их ниже полностью -->
+            <div class="game-item">
+                <div class="game-panel" data-category="0"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Игра которую должен пройти каждый</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="1"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучшая история</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="2"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимый визуальный стиль</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="3"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Заставляет задуматься</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="4"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">"я тебя закончу когда-нибудь..."</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="5"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимая серия игр</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="6"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучшая боёвка</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="7"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Хорошая игра с плохим комьюнити</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="8"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Фанатская игра для фанатов от фанатов</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="9"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Игра с наибольшим наигранным временем</div>
+            </div>
+            
+            <div class="game-item">
+                <div class="game-panel" data-category="10"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">200iq Стратегия</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="11"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Ты любишь, но все ненавидят</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="12"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Ты ненавидишь, но всем нравится</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="13"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Недооценено</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="14"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Переоценено</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="15"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Годная инди</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="16"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Годная AAA</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="17"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Мясо, матюки, убийства...</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="18"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучшая детская игра</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="19"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Когда сиквел лучше оригинала</div>
+            </div>
+            
+            <div class="game-item">
+                <div class="game-panel" data-category="20"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Годнота отечественных разрабов</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="21"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">ОМГ эта атмосфера</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="22"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимый антагонист</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="23"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимый протагонист</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="24"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимый второстепенный персонаж</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="25"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Релакс после работы/учебы</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="26"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Наибольшее разочарование</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="27"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Ремейк/remaster который смог</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="28"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">"Вот раньше были игры..."</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="29"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Друг познаётся в ко-опе</div>
+            </div>
+            
+            <div class="game-item">
+                <div class="game-panel" data-category="30"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Ночной комшар казуальщика</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="31"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Игра не для всех</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="32"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимый симулятор</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="33"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Депрессивная игра</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="34"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший саундтрек</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="35"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">"Почему мне это нравится?"</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="36"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Всегда возвращаешься</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="37"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимая бесплатная игра</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="38"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Нелюбимая игра от любимого разработчика</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="39"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимая игра от нелюбимого издателя</div>
+            </div>
+            
+            <div class="game-item">
+                <div class="game-panel" data-category="40"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший шутер</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="41"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший юмор</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="42"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший мультиплеер</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="43"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший хоррор</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="44"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший рогалик</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="45"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучший выживач песочница</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="46"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Самая первая игра в которую ты играл</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="47"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Самая ожидаемая игра</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="48"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Любимая игра для мобильки</div>
+            </div>
+            <div class="game-item">
+                <div class="game-panel" data-category="49"><span class="placeholder-text">Нажмите, чтобы выбрать игру</span></div>
+                <div class="game-label">Лучшая концовка</div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Search Modal -->
+    <div id="searchModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Поиск игры</h2>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Введите название игры...">
+                <button id="searchButton">Поиск</button>
+            </div>
+            <!-- URL input for panels -->
+            <div id="urlInputContainer" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                <p style="margin: 0 0 10px 0; font-weight: bold;">Или вставьте URL изображения:</p>
+                <input type="text" id="imageUrlInput" placeholder="https://example.com/image.jpg" style="width: 70%; padding: 8px;">
+                <button id="imageUrlButton" style="width: 25%; margin-left: 5px; padding: 8px;">Вставить</button>
+            </div>
+            <div id="searchResults" class="games-list">
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- Логика выбора игр (остаётся без изменений) ---
+        let currentPanel = null;
+        let currentPanelCategory = null;
+        
+        const modal = document.getElementById('searchModal');
+        const closeBtn = document.querySelector('.close');
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const modalTitle = document.querySelector('#searchModal h2');
+        const searchPlaceholder = document.getElementById('searchInput');
+        // URL input elements
+        const urlInputContainer = document.getElementById('urlInputContainer');
+        const imageUrlInput = document.getElementById('imageUrlInput');
+        const imageUrlButton = document.getElementById('imageUrlButton');
+        
+        document.querySelectorAll('.game-panel').forEach(panel => {
+            panel.addEventListener('click', function() {
+                currentPanel = this;
+                currentPanelCategory = this.dataset.category;
+                
+                if (['22', '23', '24'].includes(currentPanelCategory)) {
+                    modalTitle.textContent = 'Поиск персонажа';
+                    searchPlaceholder.placeholder = 'Введите имя персонажа...';
+                } else {
+                    modalTitle.textContent = 'Поиск игры';
+                    searchPlaceholder.placeholder = 'Введите название игры...';
+                }
+                
+                // Reset inputs
+                searchInput.value = '';
+                imageUrlInput.value = '';
+                searchResults.innerHTML = '';
+                
+                modal.style.display = 'block';
+                searchInput.focus();
+            });
+        });
+        
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+            searchInput.value = '';
+            searchResults.innerHTML = '';
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                searchInput.value = '';
+                searchResults.innerHTML = '';
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.style.display === 'block') {
+                modal.style.display = 'none';
+                searchInput.value = '';
+                searchResults.innerHTML = '';
+            }
+        });
+        
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = searchInput.value.trim();
+            if (query.length === 0) {
+                searchResults.innerHTML = '';
+                return;
+            }
+            searchTimeout = setTimeout(searchItems, 500);
+        });
+        
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(searchTimeout);
+                searchItems();
+            }
+        });
+        
+        // URL image paste handler
+        imageUrlButton.addEventListener('click', function() {
+            const url = imageUrlInput.value.trim();
+            if (url) {
+                // Validate URL format
+                try {
+                    new URL(url);
+                    selectItemByUrl(url);
+                } catch (e) {
+                    alert('Пожалуйста, введите корректный URL изображения');
+                }
+            }
+        });
+        
+        // Allow pressing Enter in the URL input
+        imageUrlInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                imageUrlButton.click();
+            }
+        });
+        
+        async function searchItems() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            
+            const searchType = ['22', '23', '24'].includes(currentPanelCategory) ? 'character' : 'game';
+            
+            try {
+                searchResults.innerHTML = '<p>Загрузка...</p>';
+                const url = `/api/search-games?query=${encodeURIComponent(query)}&type=${searchType}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displaySearchResults(data, searchType);
+                } else {
+                    searchResults.innerHTML = `<p>Ошибка: ${data.error || 'Не удалось получить результаты'}</p>`;
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                searchResults.innerHTML = '<p>Ошибка при поиске. Проверьте подключение к интернету и попробуйте еще раз.</p>';
+            }
+        }
+
+        function displaySearchResults(results, searchType) {
+            if (!results || results.length === 0) {
+                searchResults.innerHTML = '<p>Ничего не найдено. Попробуйте другой запрос.</p>';
+                return;
+            }
+            
+            searchResults.innerHTML = '';
+            
+            results.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'game-result';
+                
+                let imageUrl = '';
+                let itemName = '';
+                
+                if (searchType === 'character') {
+                    imageUrl = item.mugShotUrl || '';
+                    itemName = item.name || 'Без имени';
+                } else {
+                    imageUrl = item.coverUrl || '';
+                    itemName = item.name || 'Без названия';
+                }
+                
+                // Check if this is an image search result with similarity score
+                const similarityInfo = item.similarity ? `<div style="font-size: 0.8em; color: #666;">Сходство: ${Math.round(item.similarity * 100)}%</div>` : '';
+                
+                // Improved fallback handling with better error handling
+                if (searchType === 'character') {
+                    itemElement.innerHTML = `
+                        ${imageUrl ? `<img src="${imageUrl}" alt="${itemName}" onerror="this.onerror=null;this.src='https://placehold.co/300x400/cccccc/000000?text=${encodeURIComponent(itemName)}';">` : `<img src="https://placehold.co/300x400/cccccc/000000?text=${encodeURIComponent(itemName)}" alt="${itemName}">`}
+                        <div class="title">${itemName}</div>
+                        ${similarityInfo}
+                    `;
+                } else {
+                    itemElement.innerHTML = `
+                        ${imageUrl ? `<img src="${imageUrl}" alt="${itemName}" onerror="this.onerror=null;this.parentElement.innerHTML='<div style=\\'height:200px;background:#eee;display:flex;align-items:center;justify-content:center;\\'>Нет изображения</div><div class=\\'title\\'>${itemName}</div>';">` : '<div style="height:200px;background:#eee;display:flex;align-items:center;justify-content:center;">Нет изображения</div>'}
+                        <div class="title">${itemName}</div>
+                    `;
+                }
+                
+                itemElement.addEventListener('click', function() {
+                    selectItem({
+                        id: item.id,
+                        name: itemName,
+                        image: imageUrl,
+                        type: searchType
+                    });
+                });
+                
+                searchResults.appendChild(itemElement);
+            });
+        }
+
+        function selectItem(item) {
+            if (currentPanel) {
+                currentPanel.innerHTML = '';
+                
+                if (item.image) {
+                    const img = document.createElement('img');
+                    img.src = item.image;
+                    img.alt = item.name;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+                    img.onerror = function() {
+                        // Fallback to placeholder image if the main image fails to load
+                        this.onerror = null;
+                        if (item.type === 'character') {
+                            this.src = `https://placehold.co/300x400/cccccc/000000?text=${encodeURIComponent(item.name)}`;
+                        } else {
+                            this.parentElement.textContent = item.name;
+                        }
+                    };
+                    currentPanel.appendChild(img);
+                } else {
+                    // Use placeholder image if no image URL is provided
+                    if (item.type === 'character') {
+                        const img = document.createElement('img');
+                        img.src = `https://placehold.co/300x400/cccccc/000000?text=${encodeURIComponent(item.name)}`;
+                        img.alt = item.name;
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'cover';
+                        currentPanel.appendChild(img);
+                    } else {
+                        currentPanel.textContent = item.name;
+                    }
+                }
+                
+                currentPanel.dataset.itemId = item.id;
+                currentPanel.dataset.itemName = item.name;
+                currentPanel.dataset.itemImage = item.image || '';
+                currentPanel.dataset.itemType = item.type || '';
+                
+                // Save to localStorage
+                savePanelData();
+                
+                modal.style.display = 'none';
+                searchInput.value = '';
+                imageUrlInput.value = '';
+                searchResults.innerHTML = '';
+            }
+        }
+        
+        // New function to select an item by URL
+        function selectItemByUrl(url) {
+            if (currentPanel) {
+                currentPanel.innerHTML = '';
+                
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Custom Image';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.onerror = function() {
+                    // Fallback to placeholder image if the URL image fails to load
+                    this.onerror = null;
+                    // Determine if this is a character or game panel based on category
+                    const isCharacterPanel = ['22', '23', '24'].includes(currentPanelCategory);
+                    if (isCharacterPanel) {
+                        this.src = `https://placehold.co/300x400/cccccc/000000?text=Invalid+URL`;
+                    } else {
+                        this.parentElement.textContent = 'Invalid URL';
+                    }
+                };
+                currentPanel.appendChild(img);
+                
+                // Set data attributes for localStorage
+                currentPanel.dataset.itemId = '';
+                currentPanel.dataset.itemName = 'Custom Image';
+                currentPanel.dataset.itemImage = url;
+                currentPanel.dataset.itemType = ['22', '23', '24'].includes(currentPanelCategory) ? 'character' : 'game';
+                
+                // Save to localStorage
+                savePanelData();
+                
+                modal.style.display = 'none';
+                searchInput.value = '';
+                imageUrlInput.value = '';
+                searchResults.innerHTML = '';
+            }
+        }
+
+        // Save all panel data to localStorage
+        function savePanelData() {
+            const panels = document.querySelectorAll('.game-panel');
+            const panelData = {};
+            
+            panels.forEach(panel => {
+                const category = panel.dataset.category;
+                if (category !== undefined) {
+                    panelData[category] = {
+                        id: panel.dataset.itemId || '',
+                        name: panel.dataset.itemName || '',
+                        image: panel.dataset.itemImage || '',
+                        type: panel.dataset.itemType || ''
+                    };
+                }
+            });
+            
+            localStorage.setItem('gameMemePanelData', JSON.stringify(panelData));
+        }
+
+        // Load panel data from localStorage
+        function loadPanelData() {
+            const savedData = localStorage.getItem('gameMemePanelData');
+            if (savedData) {
+                const panelData = JSON.parse(savedData);
+                
+                Object.keys(panelData).forEach(category => {
+                    const panel = document.querySelector(`.game-panel[data-category="${category}"]`);
+                    if (panel && panelData[category].id) {
+                        const item = panelData[category];
+                        
+                        panel.innerHTML = '';
+                        
+                        if (item.image) {
+                            const img = document.createElement('img');
+                            img.src = item.image;
+                            img.alt = item.name;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            img.onerror = function() {
+                                this.onerror = null;
+                                if (item.type === 'character') {
+                                    this.src = `https://placehold.co/300x400/cccccc/000000?text=${encodeURIComponent(item.name)}`;
+                                } else {
+                                    this.parentElement.textContent = item.name;
+                                }
+                            };
+                            panel.appendChild(img);
+                        } else {
+                            panel.textContent = item.name;
+                        }
+                        
+                        panel.dataset.itemId = item.id;
+                        panel.dataset.itemName = item.name;
+                        panel.dataset.itemImage = item.image;
+                        panel.dataset.itemType = item.type;
+                    }
+                });
+            }
+        }
+
+        // Load saved data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPanelData();
+        });
+
+    </script>
+    
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Кнопка -->
+    <button id="screenshotButton">Сделать скриншот</button>
+    
+    <!-- НОВАЯ надёжная функция скриншота -->
+    <script>
+        document.getElementById('screenshotButton').addEventListener('click', async function() {
+            const button = this;
+            button.disabled = true;
+            button.textContent = 'Создание...';
+
+            // 1. Клонируем только нужный контент
+            const mainContent = document.querySelector('header').cloneNode(true);
+            const gridClone = document.getElementById('mainGrid').cloneNode(true);
+
+            // 2. Создаём чистый контейнер для скриншота
+            const screenshotContainer = document.createElement('div');
+            screenshotContainer.style.cssText = `
+                position: fixed;
+                top: -9999px;
+                left: -9999px;
+                width: 1200px;
+                background: #f5f5f5;
+                padding: 20px;
+                font-family: Arial, sans-serif;
+                box-sizing: border-box;
+            `;
+            
+            // Стили для сетки
+            const style = document.createElement('style');
+            style.textContent = `
+                .game-grid {
+                    display: grid;
+                    grid-template-columns: repeat(10, 1fr);
+                    gap: 5px;
+                    margin-bottom: 30px;
+                }
+                .game-item {
+                    display: flex;
+                    flex-direction: column;
+                    width: 100%;
+                }
+                .game-panel {
+                    background-color: white;
+                    border: 2px solid #ddd;
+                    padding: 0;
+                    text-align: center;
+                    aspect-ratio: 3/4; /* Maintain consistent rectangular shape */
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    overflow: hidden;
+                    width: 100%;
+                    box-sizing: border-box;
+                    min-height: 150px; /* Ensure minimum height */
+                }
+                .game-panel img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+                .game-label {
+                    text-align: center;
+                    font-weight: bold;
+                    padding: 5px;
+                    font-size: 0.9em;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+                h1, h2 {
+                    font-family: "Comic Sans MS", cursive, sans-serif;
+                    color: black;
+                    margin: 0;
+                }
+                h1 { font-size: 2em; }
+                h2 { font-size: 1.5em; margin-top: 10px; }
+                header {
+                    text-align: center;
+                    margin-bottom: 30px;
+                    padding: 20px;
+                }
+            `;
+            screenshotContainer.appendChild(style);
+            screenshotContainer.appendChild(mainContent);
+            screenshotContainer.appendChild(gridClone);
+
+            // Добавляем в DOM
+            document.body.appendChild(screenshotContainer);
+
+            try {
+                // Делаем скриншот именно этого контейнера
+                const canvas = await html2canvas(screenshotContainer, {
+                    useCORS: true,
+                    allowTaint: true,
+                    scale: 2,
+                    backgroundColor: '#f5f5f5'
+                });
+
+                // Удаляем временный контейнер
+                document.body.removeChild(screenshotContainer);
+
+                // Восстанавливаем кнопку
+                button.disabled = false;
+                button.textContent = 'Сделать скриншот';
+
+                // Скачиваем
+                canvas.toBlob(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'ultimate-game-meme.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 'image/png');
+
+            } catch (error) {
+                console.error('Ошибка скриншота:', error);
+                alert('Не удалось создать скриншот. Попробуйте ещё раз.');
+                
+                // Удаляем даже при ошибке
+                if (screenshotContainer.parentNode) {
+                    document.body.removeChild(screenshotContainer);
+                }
+                button.disabled = false;
+                button.textContent = 'Сделать скриншот';
+            }
+        });
+    </script>
+</body>
+</html>
